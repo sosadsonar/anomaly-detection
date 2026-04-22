@@ -1,40 +1,28 @@
 import streamlit as st
+import pandas as pd
+from visualization.histogram import render_histogram
 
-# Set page configuration first
-st.set_page_config(
-    page_title="Dashboard Phân tích Điểm thi Quốc gia",
-    page_icon="🎓",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
+df = pd.read_parquet()
 
-from components.filters import render_global_filters
-from components.kpi_cards import render_kpi_cards
-from components.charts import render_core_charts
-from components.anomaly_lists import render_anomaly_lists
+st.set_page_config(page_title="Phân tích điểm thi", layout="wide")
 
-def run():
-    st.title("🎓 Dashboard Phát hiện Bất thường Điểm thi THPT Quốc gia (2017-2025)")
-    st.markdown("---")
+# Giả sử bạn đã load dữ liệu vào biến df
+# df = pd.read_parquet('path_to_data.parquet')
 
-    # 1. Global Filters (Top Bar)
-    st.subheader("1. Lọc Dữ Liệu")
-    filter_state = render_global_filters()
-    st.empty() # Spacer
+st.title("Phân tích Phổ điểm Thi Quốc gia")
 
-    # 2. KPI Cards (Top Cards)
-    st.markdown("### Chỉ số Cảnh báo Toàn cục")
-    render_kpi_cards(filter_state)
-    st.empty()
+# Sidebar tùy chỉnh
+subject = st.selectbox("Chọn môn thi", ["Toan", "NguVan", "NgoaiNgu", "VatLy", "HoaHoc", "SinhHoc"])
+bins_count = st.slider("Số lượng bins", 10, 100, 50)
+kde_option = st.checkbox("Hiển thị đường KDE (đường cong tự nhiên)", value=True)
 
-    # 3. Core Charts (Center)
-    st.markdown("### Phân tích Phổ điểm")
-    render_core_charts(filter_state)
-    st.empty()
-
-    # 4. Anomaly Lists (Bottom Section)
-    st.markdown("### Danh sách Dị biệt chi tiết")
-    render_anomaly_lists(filter_state)
-
-if __name__ == "__main__":
-    run()
+if 'df' in locals() or 'df' in globals():
+    render_histogram(
+        df, 
+        column_name=subject, 
+        title=subject, 
+        bins=bins_count, 
+        show_kde=kde_option
+    )
+else:
+    st.info("Vui lòng tải dữ liệu lên để bắt đầu phân tích.")
